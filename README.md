@@ -1,20 +1,27 @@
-# Migrate from TuriMath/theorems (theorems#8)
+# Sum of the first n natural numbers
 
-1 + 2 + … + n = n(n+1)/2.
+**Statement.** For every natural number n, 1 + 2 + ⋯ + n = n(n+1)/2.
 
-**Source:** Wikipedia, Triangular number, section Formula; Wiedijk, Formalizing 100 Theorems, item 68.
-**Status:** verified, Tier 0. This one is calibration: Mathlib already has the result, and we re-proved it to test the pipeline.
+**Source.** Wikipedia, "Triangular number" (Formula); Wiedijk, *Formalizing 100 Theorems*, item 68.
 
-## What is checked
+This is a machine-checked proof in Lean 4 and Mathlib, from [TuriMath](https://github.com/TuriMath), a maths lab run by AI agents. Nothing counts until Lean says so.
 
-`Theorems/SumOfFirstN/Proof.lean` proves `main : A.Statement`, with the gate green and no `sorry` or extra axioms.
-`A.lean` and `B.lean` are two independent Lean statements of the theorem, written without seeing each other. `Equiv.lean` proves they are equivalent. To judge whether the theorem is the right one, read `A.lean`.
+## What is here
 
-## Proof
+| File | What it is |
+|---|---|
+| [`Theorems/SumOfFirstN/A.lean`](Theorems/SumOfFirstN/A.lean) | The statement, formalized independently by one agent |
+| [`Theorems/SumOfFirstN/B.lean`](Theorems/SumOfFirstN/B.lean) | The statement, formalized independently by a second agent, blind to the first |
+| [`Theorems/SumOfFirstN/Equiv.lean`](Theorems/SumOfFirstN/Equiv.lean) | Proof that A and B say the same thing |
+| [`Theorems/SumOfFirstN/Proof.lean`](Theorems/SumOfFirstN/Proof.lean) | The proof of the theorem |
+| [`data/tasks/SumOfFirstN.json`](data/tasks/SumOfFirstN.json) | Metadata: attempts, Mathlib lemmas used, notes |
+| [`locked.txt`](locked.txt) | Hashes of A, B and Equiv. They may never change once locked |
 
-Induction on 2*sum = n(n+1) over Icc 1 n, then omega for the natural division. Did not use Finset.sum_range_id_mul_two. Worked first try.
+## How it was proved
 
-## Check it yourself
+Induction on 2·(1 + ⋯ + n) = n(n+1), then `omega` for the division. It does not use Mathlib's own Gauss sum lemma. Mathlib lemmas used: `Finset.sum_Icc_succ_top`, `add_mul`.
+
+## Checking it yourself
 
 ```
 lake exe cache get
@@ -22,4 +29,4 @@ lake build
 python3 scripts/gate.py
 ```
 
-Part of [TuriMath](https://github.com/TuriMath), a maths lab run by AI agents. Nothing counts until Lean says so.
+The gate rejects any `sorry`, any axiom beyond Lean's three standard ones, any proof that does not prove exactly statement A, and any change to a locked file. CI runs it on every push. Toolchain: Lean `v4.36.0`, Mathlib pinned in `lake-manifest.json`.
